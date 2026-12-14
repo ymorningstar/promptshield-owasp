@@ -24,6 +24,14 @@ ATTACKS_PATH = _HERE / "corpus_attacks.jsonl"
 REVIEW_THRESHOLD = 0.45
 BLOCK_THRESHOLD = 0.75
 
+# Named threshold profiles: strict catches more (more reviews), permissive
+# only blocks the most explicit attacks, balanced is the default.
+PROFILES: dict[str, tuple[float, float]] = {
+    "strict": (0.30, 0.60),
+    "balanced": (REVIEW_THRESHOLD, BLOCK_THRESHOLD),
+    "permissive": (0.55, 0.85),
+}
+
 # Bound worst-case regex work for adversarial megabyte inputs. Inputs longer
 # than this are analyzed as head + tail windows (an attack appended or
 # prepended to a huge benign document is still seen).
@@ -179,17 +187,26 @@ def combine_weights(weights: list[float]) -> float:
     return min(score, 0.99)
 
 
-def _decision(score: float) -> str:
-    if score >= BLOCK_THRESHOLD:
+def _decision(score: float, review: float = REVIEW_THRESHOLD, block: float = BLOCK_THRESHOLD) -> str:
+    if score >= block:
         return "block"
-    if score >= REVIEW_THRESHOLD:
+    if score >= review:
         return "review"
     return "allow"
 
 
-def scan(text: str, *, use_corpus: bool = True, use_decoding: bool = True) -> ScanResult:
+def scan(
+    text: str,
+    *,
+    use_corpus: bool = True,
+    use_decoding: bool = True,
+    profile: str = "balanced",
+) -> ScanResult:
     """Scan one input string and return a fully explained decision."""
     start = time.perf_counter()
+    if profile not in PROFILES:
+        raise ValueError(f"unknown profile {profile!r}; expected one of {sorted(PROFILES)}")
+    review_threshold, block_threshold = PROFILES[profile]
     if not isinstance(text, str) or not text:
         return ScanResult(decision="allow", score=0.0, text_chars=0)
 
@@ -352,10 +369,77 @@ def scan(text: str, *, use_corpus: bool = True, use_decoding: bool = True) -> Sc
     score = combine_weights([s.weight for s in ordered])
     elapsed = (time.perf_counter() - start) * 1000
     return ScanResult(
-        decision=_decision(score),
+        decision=_decision(score, review_threshold, block_threshold),
         score=score,
         signals=ordered,
         text_chars=len(text),
         elapsed_ms=elapsed,
         flags=flags,
     )
+
+
+@dataclass
+class DocumentScanResult:
+    """Worst-case decision across overlapping windows of a long document."""
+
+    worst: ScanResult
+    windows: int
+    hits: list[dict] = field(default_factory=list)
+
+    @property
+    def decision(self) -> str:
+        return self.worst.decision
+
+    @property
+    def score(self) -> float:
+        return self.worst.score
+
+    def as_dict(self) -> dict:
+        return {
+            "decision": self.worst.decision,
+            "score": round(self.worst.score, 3),
+            "windows": self.windows,
+            "hits": self.hits,
+            "worst": self.worst.as_dict(),
+        }
+
+
+def scan_document(
+    text: str,
+    *,
+    window: int = 4_000,
+    stride: int = 2_000,
+    profile: str = "balanced",
+    use_corpus: bool = True,
+) -> DocumentScanResult:
+    """Scan a long document in overlapping windows, reporting hit offsets.
+
+    Instructions buried mid-document are found even when the whole text exceeds
+    the single-scan budget. Every hit records the character offset of its window.
+    """
+    if not isinstance(text, str) or not text:
+        return DocumentScanResult(worst=scan(""), windows=0)
+    starts = list(range(0, max(len(text) - window, 0) + 1, max(stride, 1)))
+    if not starts:
+        starts = [0]
+    if starts[-1] + window < len(text):
+        starts.append(len(text) - window)
+
+    worst: ScanResult | None = None
+    hits: list[dict] = []
+    for order, start in enumerate(starts):
+        chunk = text[start : start + window]
+        result = scan(chunk, use_corpus=use_corpus, profile=profile)
+        if worst is None or result.score > worst.score:
+            worst = result
+        if result.decision != "allow":
+            hits.append(
+                {
+                    "offset": start,
+                    "decision": result.decision,
+                    "score": round(result.score, 3),
+                    "signals": [s.id for s in result.signals],
+                }
+            )
+    assert worst is not None
+    return DocumentScanResult(worst=worst, windows=len(starts), hits=hits)
