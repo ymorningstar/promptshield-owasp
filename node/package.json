@@ -1,0 +1,20 @@
+{
+  "name": "promptshield-owasp",
+  "version": "0.1.0",
+  "description": "Node/TypeScript port of the promptshield rule bank: offline prompt-injection scan and Express middleware.",
+  "license": "MIT",
+  "author": "Youssif Abdelfattah",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "rules.json"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/copy-rules.mjs && tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.6.0"
+  }
+}
