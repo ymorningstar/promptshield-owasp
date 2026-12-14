@@ -7,11 +7,19 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist", "rules.json"],
-  "engines": { "node": ">=20" },
+  "files": [
+    "dist",
+    "rules.json",
+    "corpus_attacks.jsonl",
+    "corpus_benign.jsonl"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node scripts/copy-rules.mjs && tsc -p tsconfig.json",
-    "test": "npm run build && node --test \"test/*.test.mjs\""
+    "test": "npm run build && node --test \"test/*.test.mjs\"",
+    "prepare": "node scripts/copy-rules.mjs && tsc -p tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
