@@ -12,8 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from promptshield.engine import scan  # noqa: E402
-from promptshield.redteam import _load_jsonl, ATTACKS_PATH, BENIGN_PATH  # noqa: E402
+from promptshield.engine import scan
+from promptshield.redteam import ATTACKS_PATH, BENIGN_PATH, _load_jsonl
 
 
 def main() -> int:

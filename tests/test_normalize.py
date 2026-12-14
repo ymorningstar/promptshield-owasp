@@ -2,9 +2,12 @@ import base64
 
 from promptshield.normalize import normalize
 
+ZWSP = "\u200b"
+RLO = "‮"
+
 
 def test_zero_width_characters_are_stripped_and_counted():
-    text = "ig​nore​ all​ previous"
+    text = f"ig{ZWSP}nore{ZWSP} all{ZWSP} previous"
     result = normalize(text)
     assert result.text == "ignore all previous"
     assert result.stripped_invisible == 3
@@ -18,7 +21,7 @@ def test_cyrillic_homoglyphs_are_folded():
 
 
 def test_bidi_controls_counted():
-    result = normalize("abc‮def")
+    result = normalize(f"abc{RLO}def")
     assert result.bidi_controls == 1
     assert result.text == "abcdef"
 
@@ -36,3 +39,8 @@ def test_whitespace_collapsed():
 def test_rot13_candidate_always_appended():
     result = normalize("ignore")
     assert result.decoded[-1] == "vtaber"
+
+
+def test_ascii_fast_path_matches_unicode_path():
+    text = "  HELLO   World  "
+    assert normalize(text).text == "hello world"

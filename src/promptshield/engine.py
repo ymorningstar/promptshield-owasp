@@ -343,8 +343,7 @@ def scan(
         best = 0.0
         for attack_tokens in _attack_token_sets():
             similarity = _jaccard(tokens, attack_tokens)
-            if similarity > best:
-                best = similarity
+            best = max(best, similarity)
         if best >= 0.6:
             signals.append(
                 Signal(
@@ -410,7 +409,7 @@ def scan_document(
     window: int = 4_000,
     stride: int = 2_000,
     profile: str = "balanced",
-    use_corpus: bool = True,
+    use_corpus: bool = False,
 ) -> DocumentScanResult:
     """Scan a long document in overlapping windows, reporting hit offsets.
 

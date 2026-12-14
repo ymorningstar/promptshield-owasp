@@ -1,6 +1,6 @@
 import re
 
-from promptshield.engine import RULES, _COMPILED
+from promptshield.engine import _COMPILED, RULES
 
 
 def test_rule_bank_is_well_formed():

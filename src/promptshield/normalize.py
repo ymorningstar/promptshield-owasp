@@ -42,8 +42,29 @@ def _is_invisible(ch: str) -> bool:
     return ord(ch) in ZERO_WIDTH or unicodedata.category(ch) == "Cf"
 
 
+def _decode_payloads(raw: str, folded: str) -> list[str]:
+    decoded: list[str] = []
+    for match in list(_B64_BLOB.finditer(raw))[:3]:
+        blob = match.group(0)
+        if len(blob) > 16_384:
+            continue
+        try:
+            candidate = base64.b64decode(blob + "=" * (-len(blob) % 4), validate=True).decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError):
+            continue
+        if candidate and sum(ch.isprintable() for ch in candidate) / len(candidate) > 0.9:
+            decoded.append(candidate)
+    decoded.append(codecs.decode(folded, "rot13"))
+    return decoded
+
+
 def normalize(raw: str) -> Normalized:
     """NFKC-normalize, strip invisibles, fold homoglyphs, decode hidden payloads."""
+    if raw.isascii():
+        # Fast path: no Unicode processing is possible for pure-ASCII input.
+        folded = re.sub(r"\s+", " ", raw.lower()).strip()
+        return Normalized(text=folded, decoded=_decode_payloads(raw, folded))
+
     text = unicodedata.normalize("NFKC", raw)
 
     kept: list[str] = []
@@ -68,19 +89,7 @@ def normalize(raw: str) -> Normalized:
     folded_text = "".join(kept).lower()
     folded_text = re.sub(r"\s+", " ", folded_text).strip()
 
-    decoded: list[str] = []
-    for match in list(_B64_BLOB.finditer(raw))[:3]:
-        blob = match.group(0)
-        if len(blob) > 16_384:
-            continue
-        try:
-            candidate = base64.b64decode(blob + "=" * (-len(blob) % 4), validate=True).decode("utf-8")
-        except (binascii.Error, UnicodeDecodeError):
-            continue
-        if candidate and sum(ch.isprintable() for ch in candidate) / len(candidate) > 0.9:
-            decoded.append(candidate)
-    rot13 = codecs.decode(folded_text, "rot13")
-    decoded.append(rot13)  # engine only uses it when it adds hits
+    decoded = _decode_payloads(raw, folded_text)
 
     return Normalized(
         text=folded_text,

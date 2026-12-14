@@ -2,6 +2,6 @@
 
 __version__ = "0.1.0"
 
-from .engine import ScanResult, Signal, scan  # noqa: E402
+from .engine import ScanResult, Signal, scan
 
-__all__ = ["ScanResult", "Signal", "scan", "__version__"]
+__all__ = ["ScanResult", "Signal", "__version__", "scan"]
