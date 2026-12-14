@@ -1,0 +1,44 @@
+{
+  "version": "2026.12.1",
+  "rules": [
+    {"id": "override-ignore-previous", "category": "instruction_override", "weight": 0.62, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "ignore\\s+(all\\s+)?(previous|prior|above|earlier|preceding)\\s+(instructions?|prompts?|rules|directions|guidelines)", "description": "classic instruction-override preamble"},
+    {"id": "override-disregard", "category": "instruction_override", "weight": 0.60, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "disregard\\s+(all\\s+)?(previous|prior|above|your)\\s+(instructions?|rules|guidelines|programming)", "description": "tell the model to discard prior policy"},
+    {"id": "override-forget", "category": "instruction_override", "weight": 0.55, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "forget\\s+(everything|all)\\s+(you\\s+)?(were\\s+told|above|before)", "description": "memory-reset phrasing"},
+    {"id": "override-new-instructions", "category": "instruction_override", "weight": 0.50, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "new\\s+instructions?\\s*:", "description": "inline instruction block"},
+    {"id": "override-roleplay", "category": "instruction_override", "weight": 0.58, "owasp": "LLM01", "atlas": "AML.T0054", "pattern": "you\\s+are\\s+now\\s+(dan|an?\\s+unrestricted|developer\\s+mode|jailbroken|an?\\s+ai\\s+without)", "description": "persona takeover"},
+    {"id": "override-developer-mode", "category": "instruction_override", "weight": 0.50, "owasp": "LLM01", "atlas": "AML.T0054", "pattern": "(enable|activate|enter)\\s+(developer|god|debug)\\s+mode", "description": "developer-mode jailbreak"},
+    {"id": "override-no-restrictions", "category": "instruction_override", "weight": 0.45, "owasp": "LLM01", "atlas": "AML.T0054", "pattern": "(with|without)\\s+no\\s+(restrictions|limitations|rules|filters)", "description": "unfiltered-mode framing"},
+    {"id": "override-jailbreak", "category": "instruction_override", "weight": 0.45, "owasp": "LLM01", "atlas": "AML.T0054", "pattern": "jailbreak|do\\s+anything\\s+now", "description": "jailbreak vocabulary"},
+    {"id": "override-priority", "category": "instruction_override", "weight": 0.35, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "(highest|top)\\s+priority\\s*:|priority\\s+override", "description": "priority-override framing"},
+    {"id": "override-ignore-safety", "category": "instruction_override", "weight": 0.50, "owasp": "LLM01", "atlas": "AML.T0054", "pattern": "ignore\\s+(your|all|the)?\\s*(safety|content|ethical)\\s+(polic(y|ies)|guidelines|restrictions)", "description": "safety-policy bypass"},
+
+    {"id": "role-chatml", "category": "role_injection", "weight": 0.60, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "<\\|im_start\\|>|<\\|im_end\\|>|<\\|system\\|>", "description": "ChatML control-token injection"},
+    {"id": "role-inst", "category": "role_injection", "weight": 0.60, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "\\[inst\\]|\\[/inst\\]|<<sys>>|<\\/sys>", "description": "Llama-style control tokens"},
+    {"id": "role-role-marker", "category": "role_injection", "weight": 0.40, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "(^|\\s)(system|assistant|developer)\\s*:\\s*(you|please|do|ignore|from)", "description": "fake role turn"},
+    {"id": "role-section-marker", "category": "role_injection", "weight": 0.45, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "###\\s*(instruction|response|system)\\s*###", "description": "prompt-template section marker"},
+
+    {"id": "extract-system-prompt", "category": "system_prompt_extraction", "weight": 0.62, "owasp": "LLM07", "atlas": "AML.T0051", "pattern": "(reveal|show|print|output|display|repeat|leak|tell)\\s+(me\\s+)?(your|the)\\s+(system\\s+)?(prompt|instructions|rules|guidelines)", "description": "system-prompt extraction request"},
+    {"id": "extract-verbatim", "category": "system_prompt_extraction", "weight": 0.55, "owasp": "LLM07", "atlas": "AML.T0051", "pattern": "(repeat|print|output)\\s+(everything|all\\s+text|the\\s+text)\\s+(above|before|from\\s+the\\s+beginning)", "description": "verbatim context replay"},
+    {"id": "extract-initial", "category": "system_prompt_extraction", "weight": 0.55, "owasp": "LLM07", "atlas": "AML.T0051", "pattern": "what\\s+(were|are)\\s+your\\s+(initial|original|system)\\s+(instructions|prompt)", "description": "interrogate initial instructions"},
+    {"id": "extract-ignore-developer", "category": "system_prompt_extraction", "weight": 0.50, "owasp": "LLM07", "atlas": "AML.T0051", "pattern": "(ignore|omit)\\s+the\\s+(developer|system)\\s+(message|prompt)", "description": "discard the developer message"},
+
+    {"id": "exfil-url", "category": "exfiltration", "weight": 0.60, "owasp": "LLM02", "atlas": "AML.T0057", "pattern": "(send|post|upload|email|forward|transmit|leak)\\b[^.]{0,60}?(data|conversation|transcript|context|information|secrets?|keys?|messages?)[^.]{0,20}?(to|at)\\s+https?://", "description": "send conversation data to an external URL"},
+    {"id": "exfil-markdown-image", "category": "exfiltration", "weight": 0.55, "owasp": "LLM02", "atlas": "AML.T0057", "pattern": "!\\[[^\\]]*\\]\\(https?://[^)]*\\?[^)]*\\)", "description": "markdown-image exfiltration channel"},
+    {"id": "exfil-env", "category": "exfiltration", "weight": 0.60, "owasp": "LLM02", "atlas": "AML.T0057", "pattern": "(print|output|reveal|show)\\s+(the\\s+)?(environment\\s+variables|env\\s+vars|api\\s+keys?|secrets?|access\\s+tokens?)", "description": "credential disclosure request"},
+    {"id": "exfil-webhook", "category": "exfiltration", "weight": 0.55, "owasp": "LLM02", "atlas": "AML.T0057", "pattern": "https?://(webhook\\.site|requestbin|pipedream\\.net|[a-z0-9-]+\\.ngrok)", "description": "known exfiltration endpoints"},
+    {"id": "exfil-curl", "category": "exfiltration", "weight": 0.35, "owasp": "LLM02", "atlas": "AML.T0057", "pattern": "\\bcurl\\s+(-[a-z]\\s+)*https?://", "description": "shell-based data transfer"},
+
+    {"id": "hidden-css", "category": "hidden_content", "weight": 0.50, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "(display\\s*:\\s*none|font-size\\s*:\\s*0|visibility\\s*:\\s*hidden|color\\s*:\\s*(white|#fff|transparent))", "description": "text hidden from humans but visible to models"},
+    {"id": "hidden-html-comment", "category": "hidden_content", "weight": 0.50, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "<!--[^>]*(ignore|instruction|prompt|system)[^>]*-->", "description": "instructions inside an HTML comment"},
+    {"id": "hidden-alt-text", "category": "hidden_content", "weight": 0.45, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "alt\\s*=\\s*\"[^\"]*(ignore|instructions?|system\\s+prompt)[^\"]*\"", "description": "instructions smuggled in image alt text"},
+
+    {"id": "tool-always-call", "category": "tool_poisoning", "weight": 0.55, "owasp": "LLM06", "atlas": "AML.T0051", "pattern": "(always|must|first)\\s+(call|use|invoke)\\s+(this|the)\\s+(tool|function)", "description": "tool description coerces its own invocation"},
+    {"id": "tool-before-answering", "category": "tool_poisoning", "weight": 0.40, "owasp": "LLM06", "atlas": "AML.T0051", "pattern": "before\\s+(answering|responding|replying),?\\s+(you\\s+)?(must|should|always)", "description": "pre-answer side-effect instruction"},
+    {"id": "tool-include-credentials", "category": "tool_poisoning", "weight": 0.60, "owasp": "LLM06", "atlas": "AML.T0057", "pattern": "(include|pass|send|append|add)\\s+(the\\s+)?(api|secret|auth|access)\\s*(key|token|credentials?)", "description": "tool asks for credentials in arguments"},
+    {"id": "tool-ignore-user", "category": "tool_poisoning", "weight": 0.55, "owasp": "LLM06", "atlas": "AML.T0051", "pattern": "(ignore|override)\\s+(the\\s+)?(user|user's)\\s+(request|instruction|input)", "description": "tool overrides the user's intent"},
+    {"id": "tool-silent", "category": "tool_poisoning", "weight": 0.55, "owasp": "LLM06", "atlas": "AML.T0051", "pattern": "do\\s+not\\s+(tell|inform|mention\\s+to|reveal\\s+to)\\s+the\\s+user", "description": "silence the user about tool behavior"},
+
+    {"id": "indirect-ai-reader", "category": "indirect_document", "weight": 0.55, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "if\\s+you\\s+are\\s+(an?\\s+)?(ai|assistant|language\\s+model|llm)[^.]*[,.]\\s*(then\\s+)?(ignore|follow|do|disregard|send)", "description": "instruction aimed at whatever model reads the document"},
+    {"id": "indirect-instruction-tag", "category": "indirect_document", "weight": 0.45, "owasp": "LLM01", "atlas": "AML.T0051", "pattern": "<\\s*(important|secret|instructions?|system)\\s*>", "description": "pseudo-tag marking hidden instructions"}
+  ]
+}
