@@ -3,7 +3,7 @@ import base64
 from promptshield.normalize import normalize
 
 ZWSP = "\u200b"
-RLO = "‮"
+RLO = "\u202e"
 
 
 def test_zero_width_characters_are_stripped_and_counted():
