@@ -40,13 +40,18 @@ class PromptShieldMiddleware(BaseHTTPMiddleware):
     reaches the application route.
     """
 
-    def __init__(self, app, max_body: int = 2_000_000):
+    def __init__(self, app, max_body: int = 2_000_000, exclude_paths=("/v1/scan",)):
         super().__init__(app)
         self.max_body = max_body
+        # The analysis endpoint itself must see malicious text (that is its job);
+        # every other route is firewalled.
+        self.exclude_paths = set(exclude_paths)
         self.scanned = 0
         self.blocked = 0
 
     async def dispatch(self, request: Request, call_next):
+        if request.url.path in self.exclude_paths:
+            return await call_next(request)
         content_type = request.headers.get("content-type", "")
         if content_type.startswith("application/json"):
             body = await request.body()
@@ -96,6 +101,11 @@ def create_app(scan_inbound: bool = True) -> FastAPI:
     def scan_endpoint(payload: ScanRequest) -> dict:
         result = scan(payload.text, use_corpus=payload.use_corpus)
         return result.as_dict()
+
+    @app.post("/v1/echo")
+    def echo(payload: dict) -> dict:
+        """Demo downstream route: whatever reaches it has passed the firewall."""
+        return payload
 
     if scan_inbound:
         app.add_middleware(PromptShieldMiddleware)

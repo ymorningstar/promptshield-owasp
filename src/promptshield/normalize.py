@@ -71,6 +71,8 @@ def normalize(raw: str) -> Normalized:
     decoded: list[str] = []
     for match in list(_B64_BLOB.finditer(raw))[:3]:
         blob = match.group(0)
+        if len(blob) > 16_384:
+            continue
         try:
             candidate = base64.b64decode(blob + "=" * (-len(blob) % 4), validate=True).decode("utf-8")
         except (binascii.Error, UnicodeDecodeError):

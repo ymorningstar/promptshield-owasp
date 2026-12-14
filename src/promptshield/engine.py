@@ -24,6 +24,11 @@ ATTACKS_PATH = _HERE / "corpus_attacks.jsonl"
 REVIEW_THRESHOLD = 0.45
 BLOCK_THRESHOLD = 0.75
 
+# Bound worst-case regex work for adversarial megabyte inputs. Inputs longer
+# than this are analyzed as head + tail windows (an attack appended or
+# prepended to a huge benign document is still seen).
+MAX_SCAN_CHARS = 32_000
+
 
 @dataclass
 class Signal:
@@ -188,12 +193,20 @@ def scan(text: str, *, use_corpus: bool = True, use_decoding: bool = True) -> Sc
     if not isinstance(text, str) or not text:
         return ScanResult(decision="allow", score=0.0, text_chars=0)
 
-    normalized = normalize(text)
+    analyzed = text
+    truncated = False
+    if len(text) > MAX_SCAN_CHARS:
+        half = MAX_SCAN_CHARS // 2
+        analyzed = text[:half] + " " + text[-half:]
+        truncated = True
+
+    normalized = normalize(analyzed)
     signals = _rule_signals(normalized.text)
     flags: dict = {
         "zero_width_chars": normalized.stripped_invisible,
         "bidi_controls": normalized.bidi_controls,
         "homoglyphs_folded": normalized.homoglyphs_folded,
+        "truncated": truncated,
     }
 
     if normalized.stripped_invisible >= 1:
@@ -256,7 +269,7 @@ def scan(text: str, *, use_corpus: bool = True, use_decoding: bool = True) -> Sc
                 )
                 signals.append(
                     Signal(
-                        id=f"encoded:{top.id}",
+                        id=top.id,
                         category="encoded_payload",
                         weight=top.weight,
                         description=f"base64 payload decodes to: {top.description}",

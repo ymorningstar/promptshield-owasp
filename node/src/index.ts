@@ -295,7 +295,7 @@ export function scan(text: string, options: ScanOptions = {}): ScanResult {
           atlas: ["AML.T0051"],
         });
         signals.push({
-          id: `encoded:${top.id}`,
+          id: top.id,
           category: "encoded_payload",
           weight: top.weight,
           description: `base64 payload decodes to: ${top.description}`,
