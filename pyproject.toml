@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "promptshield-owasp"
+version = "0.1.0"
+description = "Offline LLM prompt-injection firewall and red-team scanner mapped to OWASP LLM Top 10 and MITRE ATLAS."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Youssif Abdelfattah", email = "ymorningstar@users.noreply.github.com" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+server = ["fastapi>=0.115", "uvicorn>=0.30"]
+dev = ["pytest>=8.0", "httpx>=0.27", "fastapi>=0.115"]
+
+[project.scripts]
+promptshield = "promptshield.cli:entrypoint"
+
+[project.urls]
+Homepage = "https://github.com/ymorningstar/promptshield-owasp"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/promptshield"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/promptshield/rules.json" = "promptshield/rules.json"
+"src/promptshield/corpus_attacks.jsonl" = "promptshield/corpus_attacks.jsonl"
+"src/promptshield/corpus_benign.jsonl" = "promptshield/corpus_benign.jsonl"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
