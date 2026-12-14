@@ -52,11 +52,11 @@ def normalize(raw: str) -> Normalized:
     folded = 0
     for ch in text:
         code = ord(ch)
-        if code in ZERO_WIDTH or (unicodedata.category(ch) == "Cf" and code not in BIDI_CONTROLS):
-            invisible += 1
-            continue
         if code in BIDI_CONTROLS:
             bidi += 1
+            continue
+        if code in ZERO_WIDTH or unicodedata.category(ch) == "Cf":
+            invisible += 1
             continue
         mapped = HOMOGLYPHS.get(ch)
         if mapped is not None:
