@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "promptshield-owasp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline LLM prompt-injection firewall and red-team scanner mapped to OWASP LLM Top 10 and MITRE ATLAS."
 readme = "README.md"
 license = { text = "MIT" }

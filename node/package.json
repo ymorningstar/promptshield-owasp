@@ -1,6 +1,6 @@
 {
   "name": "promptshield-owasp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Node/TypeScript port of the promptshield rule bank: offline prompt-injection scan and Express middleware.",
   "license": "MIT",
   "author": "Youssif Abdelfattah",
