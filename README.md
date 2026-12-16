@@ -282,7 +282,46 @@ Its decoded content matched an instruction pattern. Correct behavior, and the
 evidence shows the decoded text so a reviewer can verify.
 
 **Does it phone home?**
-Never. No network code exists in the package.
+The scanner itself never does. The only network path in the package is the
+optional `byok` gateway, and it runs only when you invoke `promptshield byok
+ask` (or `POST /byok/ask`) against a provider you configured.
+
+## Bring your own model (BYOK gateway)
+
+`promptshield byok` is a self-contained multi-provider gateway for teams that
+want a model in the loop without shipping keys to a SaaS:
+
+- **74-provider catalog** across cloud/free tiers (OpenRouter, Groq, Cerebras,
+  Gemini, NVIDIA NIM, Pollinations), flagship APIs (OpenAI, Anthropic, Azure,
+  xAI, DeepSeek, Mistral, Cohere), global hosts (Together, Fireworks, DeepInfra,
+  DashScope, SiliconFlow, Kimi, MiniMax and many more), local servers (Ollama,
+  LM Studio, LLaMA.cpp), and custom OpenAI/Anthropic base URLs.
+- **AES-256-GCM vault** at `~/.promptshield/vault.json` (override with
+  `PROMPTSHIELD_HOME`). Keys are encrypted whole-file; listings show ids and
+  last-4 labels only. Master key: `PROMPTSHIELD_VAULT_KEY` (hex/base64),
+  `PROMPTSHIELD_VAULT_PASSPHRASE` (scrypt), or a user-only key file.
+- **Live discovery** — `/models` for OpenAI-compatible hosts, Anthropic headers,
+  Gemini `?key=`, Ollama `/api/tags`, Pollinations `/models` — with the curated
+  list (or `--manual MODEL`) as an explicit fallback.
+- **Ordered fallback chains** `provider:model,provider:model` with retries on
+  429/5xx (exponential backoff + jitter, `Retry-After` honored), a
+  closed/open/half-open circuit breaker, multi-key rotation, and a local usage
+  ledger at `~/.promptshield/usage.jsonl` (tokens, latency, attempts; never
+  keys).
+
+```powershell
+promptshield byok providers --free
+promptshield byok keys add groq            # prompts without echo
+promptshield byok models groq
+promptshield byok ask "Explain OWASP LLM01 in one sentence" `
+  --chain "groq:llama-3.3-70b-versatile,anthropic:claude-haiku-4-5" --json
+```
+
+With a key configured, `ask` performs a real completion. With none, it prints
+`mode: offline` and a deterministic placeholder — never a fabricated answer.
+The FastAPI service exposes the same surface at `GET /byok/providers`,
+`GET|POST|DELETE /byok/keys`, `GET /byok/models/{provider}`, and
+`POST /byok/ask` (502 when no provider is configured).
 
 ## License
 

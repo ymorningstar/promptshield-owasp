@@ -105,6 +105,9 @@ def _build_parser() -> argparse.ArgumentParser:
     serve = sub.add_parser("serve", help="run the FastAPI firewall")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8080)
+    from .byok.cli import add_commands as _add_byok
+
+    _add_byok(sub)
     return parser
 
 
@@ -117,6 +120,10 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_redteam(args)
     if args.command == "serve":
         return _cmd_serve(args)
+    if args.command == "byok":
+        from .byok.cli import run as _run_byok
+
+        return _run_byok(args)
     parser.print_help()
     return 0
 

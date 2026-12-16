@@ -107,6 +107,9 @@ def create_app(scan_inbound: bool = True) -> FastAPI:
         """Demo downstream route: whatever reaches it has passed the firewall."""
         return payload
 
+    from .byok.api import router as byok_router
+
+    app.include_router(byok_router)
     if scan_inbound:
         app.add_middleware(PromptShieldMiddleware)
     return app

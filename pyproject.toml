@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "promptshield-owasp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Offline LLM prompt-injection firewall and red-team scanner mapped to OWASP LLM Top 10 and MITRE ATLAS."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Youssif Abdelfattah", email = "ymorningstar@users.noreply.github.com" }]
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["cryptography>=43"]
 
 [project.optional-dependencies]
 server = ["fastapi>=0.115", "uvicorn>=0.30"]
